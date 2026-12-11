@@ -9,6 +9,7 @@ import { listReviewReports, readReport } from '#lib/server/maintenance/reports';
 import { readReviewStatus, requestReview } from '#lib/server/maintenance/status';
 import { createNeuron, updateNeuron } from '#lib/server/neuron/create';
 import { deleteNeuron } from '#lib/server/neuron/delete';
+import { deleteRegion, previewRegionDeletion } from '#lib/server/neuron/delete-region';
 import { ensureIndex, rebuildIndex, synchronizeIndex } from '#lib/server/neuron/indexer';
 import { lintNeurons } from '#lib/server/neuron/lint';
 import { migrateRegionStorage } from '#lib/server/neuron/migrate-regions';
@@ -43,6 +44,7 @@ export const REMOTE_READ_COMMANDS = [
     'catalog',
     'search',
     'region:read',
+    'region:delete:preview',
     'source:read',
     'review:status',
     'dispute:list',
@@ -59,6 +61,7 @@ export const REMOTE_WRITE_COMMANDS = [
     'update',
     'region:add',
     'region:update',
+    'region:delete',
     'region:write',
     'source:add',
     'source:refresh',
@@ -192,6 +195,10 @@ export async function executeNeuronCommand(command: string, args: string[], payl
         result = await addRegion(payload);
     } else if (command === 'region:update') {
         result = await updateRegion(args[0], payload);
+    } else if (command === 'region:delete:preview') {
+        result = await previewRegionDeletion(args[0]);
+    } else if (command === 'region:delete') {
+        result = await deleteRegion(args[0], payload);
     } else if (command === 'region:read') {
         result = args.includes('--summary')
             ? await readRegionSummary(args[0])
@@ -257,7 +264,7 @@ export async function executeNeuronCommand(command: string, args: string[], payl
         }
     } else {
         throw new Error(
-            'Usage: neuron <proposal:add ID|proposal:read ID|proposal:list|region:path:read ID|region:path:write ID|add|update ID|delete ID|search QUERY [--region ID] [--limit N] [--offset N] [--include-history]|read ID...|neighbors ID [--kind KIND] [--direction incoming|outgoing|both] [--limit N] [--offset N]|history ID [REVISION]|catalog [--query QUERY] [--region ID] [--limit N] [--offset N]|region:add|region:update ID|region:read ID|region:write ID|review:reports|review:read ID|source:add|source:read ID|index [--rebuild]|migrate|lint>',
+            'Usage: neuron <proposal:add ID|proposal:read ID|proposal:list|region:path:read ID|region:path:write ID|add|update ID|delete ID|search QUERY [--region ID] [--limit N] [--offset N] [--include-history]|read ID...|neighbors ID [--kind KIND] [--direction incoming|outgoing|both] [--limit N] [--offset N]|history ID [REVISION]|catalog [--query QUERY] [--region ID] [--limit N] [--offset N]|region:add|region:update ID|region:delete:preview ID|region:delete ID|region:read ID|region:write ID|review:reports|review:read ID|source:add|source:read ID|index [--rebuild]|migrate|lint>',
         );
     }
 

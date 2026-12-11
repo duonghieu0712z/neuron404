@@ -68,7 +68,17 @@ A synapse is directed from the neuron being written to an existing target:
 
 Explain a non-obvious relationship in `note`. Shared vocabulary, origin, region, or visual proximity is insufficient. Do not invent reverse synapses: incoming links are derived automatically. Cross-region synapses are valid when supported by content. Check affected neighbors for material consequences of an update, but do not cascade speculative edits across the collection.
 
-When the user explicitly requests permanent deletion, use local `delete ID` with JSON `{expectedRevision, purgeHistory}`. Read the current revision first. The command refuses deletion while another current neuron or Region article references the target; reconcile those references or delete dependent articles first within the authorized scope. Set `purgeHistory: true` only when the user also wants its saved revisions removed. Raw source snapshots are retained. Deletion is local and is not propagated by sync. Do not substitute retraction for an explicit deletion request.
+## Delete requested content
+
+An explicit request to delete stored content authorizes executing that deletion through the CLI. Resolve the target from the visible conversation and `catalog`; ask only when the target or requested boundary is genuinely ambiguous. Do not redirect the user to the web UI, stop at describing a command, substitute retraction, or require another confirmation for the same authorized operation.
+
+For a Region, resolve its exact ID and call `region:delete:preview ID`. Inspect the affected neurons, then call `region:delete ID` with JSON `{expectedRevision}` using the exact revision returned by the preview. The preview is an internal concurrency check; the user does not need to copy its output or enter a confirmation. By default, deleting a Region permanently removes all its member neurons, including neurons shared with other Regions, their saved revisions, the Region overview and reading path, associated proposals and reviews, and sources no longer referenced by retained content. The service removes incoming synapses, Markdown neuron links and reading-path steps. A retained superseded neuron whose replacement is deleted becomes retracted. Honor an explicitly narrower request; the cascading command cannot preserve selected members, so do not run it unchanged for such a request.
+
+If the service rejects an outdated preview before deleting anything, reread the target and obtain a fresh preview. Continue only while the affected scope still matches the user's request. If a write fails after beginning or its outcome is uncertain, inspect the store and the error before retrying; do not claim deletion without a `deleted: true` receipt. Briefly report the deleted Region and number of deleted neurons.
+
+For an individual neuron, use `delete ID` with JSON `{expectedRevision, purgeHistory}` after reading its current revision. This command refuses deletion while another current neuron or Region article references the target; reconcile those references within the authorized scope. Set `purgeHistory: true` only when the user also wants its saved revisions removed. Raw source snapshots are retained by individual-neuron deletion.
+
+Ordinary commands mutate only the local store. Use `remote region:delete:preview ID` and `remote region:delete ID` when the user explicitly requests deletion on the remote server, following [remote access](remote.md). Deletions are not propagated by sync; do not claim that deleting a local replica also deleted the remote copy.
 
 ## Write and confirm
 

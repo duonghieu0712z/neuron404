@@ -29,7 +29,7 @@ export function renderMarkdownBlocks(
 
     const tokens = Lexer.lex(content, { gfm: true });
     const references = new Map<string, { label: string; description: string; snapshot?: string }>();
-    const numberedReferences = new Map<string, Tokens.Link | null>();
+    const numberedReferences = new Map<string, Pick<Tokens.Link, 'href' | 'title'> | null>();
     const referenceMarkers = new Set<Tokens.Generic>();
 
     for (const token of tokens) {
@@ -49,7 +49,9 @@ export function renderMarkdownBlocks(
 
             numberedReferences.set(
                 number,
-                existing === undefined || (existing && existing.href === link.href) ? link : null,
+                existing === undefined || (existing && existing.href === link.href)
+                    ? { href: link.href, title: link.title }
+                    : null,
             );
 
             references.set(citationKey(number, link.href), {

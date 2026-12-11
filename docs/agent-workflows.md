@@ -75,3 +75,9 @@ Open a Region from Neurons or its network overview, then edit **Reading path**. 
 CLI clients use `region:path:read ID` and `region:path:write ID`. A write payload is `{ "expectedRevision": null, "introduction": "...", "steps": [{ "id": "...", "purpose": "..." }] }`; replace `null` with the last returned path revision after the first write. Writes reject duplicate or inactive/nonmember steps and retain the previous path bytes in history.
 
 Proposals and reading paths belong to the selected data root. They are not part of the current neuron/source sync manifest; direct remote commands operate on that remote store. Back up the complete data root to preserve them.
+
+## Deleting a Region through the skill
+
+A request to delete a named Region is executed through the skill's CLI workflow. The agent resolves the Region ID, calls `region:delete:preview ID`, and passes the returned `{expectedRevision}` to `region:delete ID` on stdin. No web UI is required. The service rejects a stale preview; the agent rereads the scope before retrying.
+
+By default this permanently deletes all member neurons, including shared members, their history, the Region overview and reading path, associated proposals and reviews, and sources no longer referenced by retained content. Incoming links and reading-path steps are removed; a superseded neuron losing its replacement becomes retracted. Explicit narrower instructions take precedence. A deletion receipt contains `deleted: true` and `deletedNeurons`; a read-only remote token cannot delete. Ordinary commands affect the local store; an explicitly requested remote deletion uses `remote` commands. Sync does not propagate deletions.

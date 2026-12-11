@@ -23,6 +23,7 @@ try {
             'region:path:write',
             'region:add',
             'region:update',
+            'region:delete',
             'region:write',
         ].includes(command)
     ) {

@@ -17,7 +17,7 @@ Evidence: source:add, source:read, source:refresh
 Review: review:status, review:request, review:reports, review:read
 Disputes: dispute:list, dispute:read, dispute:open, dispute:comment, dispute:resolve
 Proposals: proposal:add, proposal:read, proposal:list
-Regions: region:add, region:read, region:write, region:path:read, region:path:write
+Regions: region:add, region:update, region:read, region:write, region:path:read, region:path:write, region:delete:preview, region:delete
 Administration: migrate, index, lint, sync, maintenance, serve
 Direct server access: remote <command> [arguments]
 
